@@ -72,7 +72,7 @@ const toast=t=>{const e=$('#tt');e.textContent=t;e.style.display='block';setTime
 const ok=(c,t,col)=>c[0]=='w'||c[0]==col||c[1]==t[1],lb=c=>LBL[c[1]]||c[1];
 const card=(c,x='',k)=>`<div class="c ${c[0]} ${x}" data-s="${lb(c)}" ${k!=null?`onclick="tap(${k})"`:''}><b>${lb(c)}</b></div>`;
 const av=(n,i)=>`<div class="pl"><i style="background:${Object.values(COL)[i%4]};color:${i%4==1?'#222':'#fff'}">${esc([...n][0])}</i>${esc(n)}</div>`;
-const top=()=>G.disc[G.disc.length-1],nx=(k=1)=>((G.cur+G.dir*k)%P.length+P.length)%P.length;
+const tp=()=>G.disc[G.disc.length-1],nx=(k=1)=>((G.cur+G.dir*k)%P.length+P.length)%P.length;
 /* ---------- движок (работает у хоста) ---------- */
 const mk=()=>{let d=[];for(const c of 'rygb'){d.push(c+'0');for(const s of '123456789SRD')d.push(c+s,c+s)}for(let i=0;i<4;i++)d.push('wW','wF');return sh(d)};
 function begin(){if(P.length<2)return;G={d:mk(),disc:[],cur:0,dir:1,col:'r',ph:'play',uno:{},log:'Игра началась!',win:-1};
@@ -84,9 +84,9 @@ function act(i,m){if(!G||G.ph=='over')return;const p=P[i];
  if(m.t=='u'){G.uno[i]=true;return push()}
  if(i!=G.cur)return;
  if(m.t=='d'&&G.ph=='play'){dw(p,1);const c=p.h[p.h.length-1];
-  if(c&&ok(c,top(),G.col)){G.ph='dr';G.log=p.name+' берёт карту'}else{G.log=p.name+' берёт и пропускает';G.cur=nx()}}
+  if(c&&ok(c,tp(),G.col)){G.ph='dr';G.log=p.name+' берёт карту'}else{G.log=p.name+' берёт и пропускает';G.cur=nx()}}
  else if(m.t=='s'&&G.ph=='dr'){G.ph='play';G.cur=nx();G.log=p.name+' пасует'}
- else if(m.t=='p'){const c=p.h[m.i];if(!c||!ok(c,top(),G.col)||(G.ph=='dr'&&m.i!=p.h.length-1))return;
+ else if(m.t=='p'){const c=p.h[m.i];if(!c||!ok(c,tp(),G.col)||(G.ph=='dr'&&m.i!=p.h.length-1))return;
   if(c[0]=='w'&&!'rygb'.includes(m.c))return;
   p.h.splice(m.i,1);G.disc.push(c);G.col=c[0]=='w'?m.c:c[0];G.ph='play';let msg=p.name+' ходит';
   if(p.h.length==1&&!G.uno[i]){dw(p,2);msg+=' — забыл(а) UNO! +2'}
@@ -100,12 +100,12 @@ function act(i,m){if(!G||G.ph=='over')return;const p=P[i];
   G.log=msg}
  push()}
 function bot(){if(!G||G.ph=='over'||!P[G.cur].bot)return;const i=G.cur,p=P[i];
- const ix=p.h.map((c,k)=>k).filter(k=>ok(p.h[k],top(),G.col)&&(G.ph!='dr'||k==p.h.length-1));
+ const ix=p.h.map((c,k)=>k).filter(k=>ok(p.h[k],tp(),G.col)&&(G.ph!='dr'||k==p.h.length-1));
  if(!ix.length)return act(i,{t:G.ph=='dr'?'s':'d'});
  ix.sort((a,b)=>(p.h[a][0]=='w')-(p.h[b][0]=='w'));
  const cn={};p.h.forEach(x=>{if(x[0]!='w')cn[x[0]]=(cn[x[0]]||0)+1});
  const col=Object.keys(cn).sort((a,b)=>cn[b]-cn[a])[0]||'r';G.uno[i]=true;act(i,{t:'p',i:ix[0],c:col})}
-const view=i=>G?{t:'g',me:i,ps:P.map(p=>({n:p.name,k:p.h.length})),top:top(),col:G.col,cur:G.cur,dir:G.dir,h:P[i].h,ph:G.ph,log:G.log,win:G.win,u:!!G.uno[i],host:i==0}
+const view=i=>G?{t:'g',me:i,ps:P.map(p=>({n:p.name,k:p.h.length})),top:tp(),col:G.col,cur:G.cur,dir:G.dir,h:P[i].h,ph:G.ph,log:G.log,win:G.win,u:!!G.uno[i],host:i==0}
  :{t:'l',me:i,ps:P.map(p=>({n:p.name})),code,host:i==0};
 function push(){P.forEach((p,i)=>p.c&&p.c.open&&p.c.send(view(i)));V=view(0);render();
  clearTimeout(bt);if(G&&G.ph!='over'&&P[G.cur].bot)bt=setTimeout(bot,1000+Math.random()*600)}
