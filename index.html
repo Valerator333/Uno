@@ -117,7 +117,7 @@ input{width:110px;border:0;border-radius:14px;padding:14px;font:700 18px system-
 <script>
 const $=s=>document.querySelector(s),tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();tg?.disableVerticalSwipes?.();
 const U=tg?.initDataUnsafe?.user,NAME=U?.first_name||'Игрок'+(10+Math.random()*89|0);
-const BOT='YOUR_BOT_USERNAME/uno'; // t.me/<бот>/<короткое имя приложения из BotFather>
+const BOT='t.me/cardUNO_bot'; // t.me/<бот>/<короткое имя приложения из BotFather>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COL={r:'#e53935',y:'#fdd835',g:'#43a047',b:'#1e88e5'},LBL={S:'⊘',R:'⇄',D:'+2',W:'★',F:'+4'},BN=['Макс','Ева','Лео','Зоя','Тим','Ира','Ян'],LV=['Легко','Средне','Сложно'],LE=['😊','😐','😈'];
 const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],TOP='unotg7k2/rooms/'; // публичные брокеры MQTT только для списка комнат
