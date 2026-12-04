@@ -10,8 +10,8 @@
 <div class="row mr"><input id="ci" maxlength="4" placeholder="КОД"><button class="bt" onclick="join($('#ci').value)">Войти</button></div>
 <button class="bt s" onclick="openList()">🌐 Публичные комнаты</button>
 <button class="bt s" onclick="$('#rules').classList.add('on')">📖 Правила</button></div>
-<div id="lobby" class="scr" style="justify-content:flex-start;overflow-y:auto"><h2 style="margin:0">Комната</h2><div id="code" onclick="cp()"></div>
-<div class="row lk"><button class="bt s" onclick="share()">📨 Поделиться</button><button class="bt s" onclick="copyLink()">🔗 Ссылка</button></div>
+<div id="lobby" class="scr" style="justify-content:flex-start;overflow-y:auto"><h2 id="lh" style="margin:0">Комната</h2><div id="code" onclick="cp()"></div>
+<button class="bt s" onclick="share()">📨 Пригласить по ссылке</button>
 <div id="seg" class="seg"><button id="sg0" onclick="setPub(0)">🔒 Закрытая</button><button id="sg1" onclick="setPub(1)">🌐 Публичная</button></div>
 <div id="pt"></div><input id="rt" maxlength="20" placeholder="Название комнаты" style="width:270px;text-transform:none" oninput="ROOM.title=this.value;push()">
 <div id="pl"></div><button id="ab" class="bt s" style="width:220px" onclick="addBot()">➕ Добавить бота</button>
@@ -24,8 +24,23 @@
 <div class="hand" id="hand"></div></div>
 <div id="pick" class="ov"><b>Выбери цвет</b><div class="pk"><i style="background:var(--r)" onclick="pc('r')"></i><i style="background:var(--y)" onclick="pc('y')"></i><i style="background:var(--g)" onclick="pc('g')"></i><i style="background:var(--b)" onclick="pc('b')"></i></div></div>
 <div id="win" class="ov"><div id="cfx"></div><div id="wt"></div><div id="sc"></div><button id="again" class="bt" onclick="back()">🔄 Новый раунд</button><div id="wh">Ждём, пока хост начнёт новый раунд…</div><button class="bt s" onclick="doLeave()">В меню</button></div>
-<div id="cf" class="ov"><div id="cft" style="font:700 20px system-ui"></div><button class="bt" onclick="doLeave()">Да, выйти</button><button class="bt s" onclick="$('#cf').classList.remove('on')">Остаться</button></div>
-<div id="rules" class="ov" onclick="this.classList.remove('on')"><div class="box"><b>Правила</b><br>• 2–8 игроков, по 7 карт. Перед игрой каждый нажимает «Начать»: партия стартует, когда готовы все.<br>• Комната бывает закрытой (вход по коду или ссылке) и публичной (видна в списке «Публичные комнаты»). В комнату можно добавить ботов и выбрать каждому сложность: легко, средне или сложно.<br>• Клади карту того же цвета, числа или знака.<br>• ⊘ пропуск · ⇄ разворот (вдвоём = пропуск) · +2 соперник берёт 2 и пропускает ход.<br>• ★ выбор цвета · +4 выбор цвета и соперник берёт 4.<br>• Нет хода? Тяни карту: её можно сыграть сразу или нажать «Пас».<br>• UNO!: когда осталось ровно 2 карты, круглая кнопка справа снизу загорается красным. Нажми её до того, как сыграешь предпоследнюю карту, и она станет зелёной. Если осталась 1 карта, а UNO ты не нажал, любой соперник может поймать тебя: быстро нажать на твой аватар дважды до хода следующего игрока. Тогда ты берёшь ещё 2 карты. Успей нажать UNO сам, пока тебя не поймали.<br>• Кто первым сбросил все карты, забирает очки за карты соперников (цифры = номинал, ⊘ ⇄ +2 = 20, ★ +4 = 50). Очки копятся между раундами.<br>• Выход из партии: тебя заменит бот. Если выходит хост, игра заканчивается для всех.<br><small>Нажми, чтобы закрыть.</small></div></div>
+<div id="cf" class="ov"><div id="cft" style="font:700 22px system-ui"></div><div id="cfs"></div>
+<button id="cfl" class="bt s" onclick="toLobby()">🛋 В лобби комнаты</button><button class="bt" onclick="doLeave()">🏠 В главное меню</button><button class="bt s" onclick="$('#cf').classList.remove('on')">Остаться</button></div>
+<div id="rules" class="ov" onclick="if(event.target==this)this.classList.remove('on')"><div class="rb"><div class="rh">📖 Правила UNO</div>
+<div class="rs"><h4>🎯 Цель</h4><p>Первым избавься от всех карт. Победитель получает очки за карты, оставшиеся у соперников.</p></div>
+<div class="rs"><h4>🃏 Как ходить</h4><p>В начале у каждого по 7 карт. Клади карту того же <b>цвета</b>, <b>числа</b> или <b>знака</b>, что лежит на столе. Нет подходящей? Возьми карту из колоды: её можно сыграть сразу или нажать «Пас».</p></div>
+<div class="rs"><h4>⚡ Особые карты</h4>
+<div class="sp"><div class="c r mc" data-s="⊘"><b>⊘</b></div><span><b>Пропуск.</b> Следующий игрок пропускает ход.</span></div>
+<div class="sp"><div class="c b mc" data-s="⇄"><b>⇄</b></div><span><b>Разворот.</b> Меняет направление игры. Вдвоём работает как пропуск.</span></div>
+<div class="sp"><div class="c g mc" data-s="+2"><b>+2</b></div><span><b>Плюс два.</b> Следующий берёт 2 карты и пропускает ход.</span></div>
+<div class="sp"><div class="c w mc" data-s="★"><b>★</b></div><span><b>Смена цвета.</b> Выбери любой цвет. Можно сыграть в любой момент.</span></div>
+<div class="sp"><div class="c w mc" data-s="+4"><b>+4</b></div><span><b>Плюс четыре.</b> Выбери цвет, следующий берёт 4 карты и пропускает ход.</span></div></div>
+<div class="rs"><h4>🔔 UNO!</h4><p>Когда осталось ровно 2 карты, круглая кнопка справа снизу загорается красным. Нажми её до того, как сыграешь предпоследнюю карту, и она станет зелёной.</p>
+<p style="margin-top:6px"><b>Забыл?</b> Если осталась 1 карта, а UNO не нажато, любой соперник может поймать тебя: быстро нажать на твой аватар дважды до хода следующего игрока. Ты берёшь ещё 2 карты. Успей нажать UNO сам!</p></div>
+<div class="rs"><h4>🏆 Очки</h4><p>Цифры считаются по номиналу, ⊘ ⇄ +2 стоят по 20, ★ и +4 по 50. Очки копятся от раунда к раунду.</p></div>
+<div class="rs"><h4>🚪 Комнаты и боты</h4><p>В закрытую комнату входят по коду или ссылке. Публичная видна в списке «Публичные комнаты», ей нужно название. Каждому боту выбери сложность: 😊 Легко, 😐 Средне или 😈 Сложно. Перед игрой все нажимают «Начать».</p></div>
+<div class="rs"><h4>👋 Выход из игры</h4><p>Гостя заменит бот. Хост может вернуть всех в лобби комнаты или закрыть комнату.</p></div>
+<button class="bt" style="width:100%" onclick="$('#rules').classList.remove('on')">Понятно!</button></div></div>
 <div id="tt"></div>
 <script>
 const $=s=>document.querySelector(s),tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();tg?.disableVerticalSwipes?.();
@@ -49,7 +64,7 @@ const av=(n,i,r,x,s)=>`<div class="pl">${r?'<u>✓</u>':''}${x?`<em onclick="rmB
 const tp=()=>G.disc[G.disc.length-1],nx=(k=1)=>((G.cur+G.dir*k)%P.length+P.length)%P.length;
 /* ---------- движок (работает у хоста) ---------- */
 const mk=()=>{let d=[];for(const c of 'rygb'){d.push(c+'0');for(const s of '123456789SRD')d.push(c+s,c+s)}for(let i=0;i<4;i++)d.push('wW','wF');return sh(d)};
-const chk=()=>{if(!G&&P.length>=2&&P.every(p=>p.bot||p.r))begin()};
+const chk=()=>{if(!G&&P.length>=2&&P.every(p=>p.bot||p.r)&&!(ROOM.pub&&!ROOM.title.trim()))begin()};
 function begin(){G={d:mk(),disc:[],cur:0,dir:1,col:'r',ph:'play',uno:{},log:'Игра началась!',win:-1,gain:0,mv:0,lp:-1,vuln:-1};
  P.forEach(p=>{p.h=[];for(let i=0;i<7;i++)p.h.push(G.d.pop())});
  let t;for(;;){t=G.d.pop();if(t[0]=='w')G.d.unshift(t);else break}
@@ -57,7 +72,7 @@ function begin(){G={d:mk(),disc:[],cur:0,dir:1,col:'r',ph:'play',uno:{},log:'И�
 function back(){if(!isHost)return;G=null;P.forEach(p=>p.r=0);push()}
 function dw(p,n){G.uno[P.indexOf(p)]=false;for(let i=0;i<n;i++){if(!G.d.length){const t=G.disc.pop();G.d=sh(G.disc);G.disc=[t]}if(G.d.length)p.h.push(G.d.pop())}}
 function act(i,m){
- if(!G){if(m.t=='r'){P[i].r=!P[i].r;push();chk()}return}
+ if(!G){if(m.t=='r'){if(i==0&&ROOM.pub&&!ROOM.title.trim()&&!P[0].r)return;P[i].r=!P[i].r;push();chk()}return}
  if(G.ph=='over')return;const p=P[i];
  if(m.t=='u'){if(p.h.length<=2){G.uno[i]=true;if(G.vuln==i){G.vuln=-1;G.log=p.name+' успел(а) сказать UNO!'}}return push()}
  if(m.t=='c'){const v=P[m.i];if(v&&m.i!=i&&G.vuln==m.i){G.vuln=-1;dw(v,2);G.log=p.name+' поймал(а) '+v.name+' без UNO: +2 карты'}return push()}
@@ -88,7 +103,7 @@ function bot(){if(!G||G.ph=='over'||!P[G.cur].bot)return;const i=G.cur,p=P[i],lv
  G.uno[i]=lv==0?Math.random()<.5:true;act(i,{t:'p',i:k,c:col})}
 function botCatch(){const v=G.vuln;P.forEach((q,j)=>{if(q.bot&&j!=v&&Math.random()<[.15,.5,.9][q.lv??1])setTimeout(()=>{if(G&&G.vuln==v&&G.ph!='over')act(j,{t:'c',i:v})},500+Math.random()*900)})}
 const view=i=>G?{t:'g',me:i,ps:P.map((p,j)=>({n:p.name,k:p.h.length,s:p.h.length==1&&G.vuln!=j})),top:tp(),col:G.col,cur:G.cur,dir:G.dir,h:P[i].h,ph:G.ph,log:G.log,win:G.win,gain:G.gain,vul:G.vuln,mv:G.mv,lp:G.lp,dn:G.d.length,sc:P.map(p=>p.sc||0),u:!!G.uno[i],host:i==0}
- :{t:'l',me:i,ps:P.map(p=>({n:p.name,b:!!p.bot,lv:p.lv??1,r:!!(p.bot||p.r)})),sc:P.map(p=>p.sc||0),code,pub:ROOM.pub,ms:mqSt,host:i==0};
+ :{t:'l',me:i,ps:P.map(p=>({n:p.name,b:!!p.bot,lv:p.lv??1,r:!!(p.bot||p.r)})),sc:P.map(p=>p.sc||0),code,pub:ROOM.pub,ttl:ROOM.title.trim().slice(0,20),ms:mqSt,host:i==0};
 function push(){if(!P.length)return;P.forEach((p,i)=>p.c&&p.c.open&&p.c.send(view(i)));V=view(0);render();
  pubSync();clearTimeout(bt);if(G&&G.ph!='over'&&P[G.cur].bot)bt=setTimeout(bot,[1700,1100,750][P[G.cur].lv??1]+Math.random()*500)}
 /* ---------- сеть: P2P (WebRTC), хост = арбитр ---------- */
@@ -107,7 +122,7 @@ function mqOpen(will,sub,cb){let bi=0;const go=()=>{if(typeof mqtt=='undefined')
  sub&&c.on('message',(t,m)=>{const k=t.slice(TOP.length);if(!/^[A-Z0-9]{4}$/.test(k))return;if(!m.length)delete rl[k];
   else try{const o=JSON.parse(new TextDecoder().decode(m));rl[k]={t:String(o.t||'').slice(0,24),h:String(o.h||'').slice(0,14),n:+o.n|0,rt:Date.now()}}catch(e){}renderList()})};go()}
 function mqClose(clr){const c=mq;mq=null;if(!c)return;try{if(clr&&c.connected)c.publish(TOP+code,'',{retain:true});c.end()}catch(e){}}
-function pubSync(f){if(!isHost||!code||!mq||!mq.connected)return;const on=!G&&ROOM.pub&&P.length<8,t=ROOM.title.trim()||'Комната '+P[0].name,k=on?[t,P[0].name,P.length].join('|'):'';
+function pubSync(f){if(!isHost||!code||!mq||!mq.connected)return;const t=ROOM.title.trim(),on=!!(!G&&ROOM.pub&&P.length<8&&t),k=on?[t,P[0].name,P.length].join('|'):'';
  if(k===lastPub&&!(f&&on))return;lastPub=k;mq.publish(TOP+code,on?JSON.stringify({t,h:P[0].name,n:P.length}):'',{retain:true})}
 function openList(){rl={};pls='conn';show('plist');renderList();clearInterval(lsT);lsT=setInterval(renderList,5000);mqClose(0);mqOpen('',1,st=>{pls=st=='ok'?'ok':st=='fail'?'fail':'conn';renderList()})}
 function backMenu(){clearInterval(lsT);mqClose(0);show('menu')}
@@ -126,20 +141,19 @@ function join(cd){cd=(cd||'').trim().toUpperCase();if(cd.length<4)return toast('
   hc.on('close',()=>{if(V){toast('Хост закрыл комнату');doLeave()}})})}
 function addBot(){if(G||P.length>=8)return;P.push({name:(BN.find(n=>!P.some(p=>p.name==n+' 🤖'))||'Бот')+' 🤖',bot:1,lv:1});push()}
 function rmBot(i){if(G||!isHost||!P[i]||!P[i].bot)return;P.splice(i,1);push()}
-function askLeave(){if(!V){if($('#plist').classList.contains('on'))backMenu();return}$('#cft').textContent=V.t=='g'?(isHost&&V.ps.length>1&&code?'Ты хост: игра закончится для всех. Выйти?':'Выйти из партии? Тебя заменит бот.'):'Выйти в меню?';$('#cf').classList.add('on')}
+function askLeave(){if(!V){if($('#plist').classList.contains('on'))backMenu();return}
+ const g=V.t=='g',h=isHost&&code;$('#cfl').style.display=g&&h?'':'none';
+ $('#cft').textContent=g?'Выйти из игры?':h?'Выйти из комнаты?':'Выйти из комнаты?';
+ $('#cfs').textContent=g?(h?'🛋 В лобби: партия прервётся для всех, очки сохранятся.\n🏠 В меню: комната закроется для всех.':'Если выйдешь, тебя заменит бот.'):(h?'Комната закроется для всех.':'');
+ $('#cf').classList.add('on')}
+function toLobby(){$('#cf').classList.remove('on');back()}
 function doLeave(){clearTimeout(bt);clearTimeout(jt);clearInterval(hbT);clearInterval(lsT);const pv=peer;mqClose(isHost&&code);
  peer=hc=null;G=null;V=null;P=[];wasMy=0;prevH=null;prevMv=-1;prevK=[];shown=0;isHost=false;code='';
  ['#win','#cf','#pick'].forEach(s=>$(s).classList.remove('on'));show('menu');try{pv&&pv.destroy()}catch(e){}}
 const send=m=>isHost?act(0,m):hc&&hc.open&&hc.send(m);
-function copy(t){const ok2=()=>toast('Скопировано ✓'),fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok2()}catch(e){toast('Не удалось скопировать: '+t)}a.remove()};
- try{navigator.clipboard.writeText(t).then(ok2,fb)}catch(e){fb()}}
-const link=()=>`https://t.me/${BOT}?startapp=${code}`;
-function cp(){if(code)copy(code)}
-function copyLink(){if(code)copy(link())}
-function share(){const l=link(),t='🃏 Го в UNO! Код комнаты: '+code;
- if(tg?.initData){try{tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(t));return}catch(e){}}
- if(navigator.share)return navigator.share({title:'UNO',text:t,url:l}).catch(()=>{});
- copy(t+'\n'+l)}
+function cp(){if(code){navigator.clipboard?.writeText(code);toast('Код скопирован')}}
+function share(){const l=`https://t.me/${BOT}?startapp=${code}`,t='Го в UNO! Код комнаты: '+code;
+ tg?tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(t)):(navigator.clipboard?.writeText(l),toast('Ссылка скопирована'))}
 function tap(k){if(!V||V.t!='g'||V.ph=='over')return;if(V.me!=V.cur)return toast('Сейчас ходит '+V.ps[V.cur].n);
  const c=V.h[k];if(!ok(c,V.top,V.col)||(V.ph=='dr'&&k!=V.h.length-1)){tg?.HapticFeedback?.notificationOccurred('error');return toast(V.ph=='dr'?'Играй только вытянутую карту или жми «Пас»':'Эта карта не подходит')}
  if(c[0]=='w'){pk=k;$('#pick').classList.add('on')}else send({t:'p',i:k})}
@@ -153,12 +167,12 @@ function confetti(){$('#cfx').innerHTML=Array.from({length:40},()=>`<s style="le
 function pc(c){$('#pick').classList.remove('on');send({t:'p',i:pk,c})}
 /* ---------- отрисовка ---------- */
 function render(){const v=V;if(!v)return;
- if(v.t=='l'){show('lobby');$('#win').classList.remove('on');prevH=null;prevMv=-1;prevK=[];shown=0;$('#code').textContent=v.code;
+ if(v.t=='l'){show('lobby');$('#win').classList.remove('on');prevH=null;prevMv=-1;prevK=[];shown=0;$('#code').textContent=v.code;$('#code').style.display=v.pub?'none':'';$('#lh').textContent=v.pub&&v.ttl?v.ttl:'Комната';
   $('#seg').style.display=v.host?'flex':'none';$('#sg0').classList.toggle('on',!v.pub);$('#sg1').classList.toggle('on',!!v.pub);$('#rt').style.display=v.host&&v.pub?'':'none';
-  $('#pt').textContent=v.host?(v.pub?(v.ms=='ok'?'🌐 Комната видна в списке «Публичные комнаты»':v.ms=='fail'?'⚠️ Список недоступен, вход по коду и ссылке работает':'⏳ Подключаемся к списку…'):'🔒 Вход только по коду или ссылке'):(v.pub?'🌐 Публичная комната':'🔒 Закрытая комната');
+  $('#pt').textContent=v.host?(v.pub?(!v.ttl?'✏️ Введи название комнаты, без него игру не начать':v.ms=='ok'?'🌐 Комната видна в списке «Публичные комнаты»':v.ms=='fail'?'⚠️ Список недоступен, вход по ссылке работает':'⏳ Подключаемся к списку…'):'🔒 Вход только по коду или ссылке'):(v.pub?'🌐 Публичная комната':'🔒 Закрытая комната');
   $('#pl').innerHTML=v.ps.map((p,i)=>`<div class="rw"><i style="background:${Object.values(COL)[i%4]};color:${i%4==1?'#222':'#fff'}">${esc([...p.n][0])}</i><span class="nm">${esc(p.n)}${v.sc[i]?` <small>🏅${v.sc[i]}</small>`:''}</span>${p.b?lvs(i,p.lv,v.host)+(v.host?`<em onclick="rmBot(${i})">✕</em>`:''):p.r?'<u>✓ готов</u>':'<small>ждёт</small>'}</div>`).join('');
   $('#ab').style.display=v.host?'':'none';$('#ab').disabled=v.ps.length>=8;
-  const me=v.ps[v.me];$('#rb').textContent=me.r?'⏳ Ждём остальных (отмена)':'▶ Начать';$('#rb').classList.toggle('s',!!me.r);
+  const me=v.ps[v.me];$('#rb').textContent=me.r?'⏳ Ждём остальных (отмена)':'▶ Начать';$('#rb').classList.toggle('s',!!me.r);$('#rb').disabled=v.host&&v.pub&&!v.ttl;
   $('#rs').textContent='Готовы: '+v.ps.filter(p=>p.r).length+' из '+v.ps.length+(v.ps.length<2?' · добавь бота или позови друга':'');return}
  show('game');const my=v.me==v.cur&&v.ph!='over',n=v.h.length,mvc=v.mv!==prevMv;
  $('#opp').innerHTML=v.ps.map((p,i)=>i==v.me?'':`<div class="op${i==v.cur?' t':''}" onclick="opTap(${i})">${av(p.n,i)}<b${prevK[i]!=null&&prevK[i]!=p.k?' class="bump"':''}>${p.k}</b>${p.s?'<span class="us">UNO!</span>':''}</div>`).join('');prevK=v.ps.map(p=>p.k);
