@@ -3,7 +3,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.3.4/dist/mqtt.min.js"></script>
-<link rel="stylesheet" href="style.css?v=10"></head><body>
+<link rel="stylesheet" href="style.css?v=9"></head><body>
 <div id="menu" class="scr on"><button id="lg" class="lgb" onclick="openLang()"></button>
 <div class="logo"><span style="background:var(--r)">U</span><span style="background:var(--y);color:#222">N</span><span style="background:var(--b)">O</span></div>
 <input id="nm" maxlength="14" data-ph="name_ph" style="width:270px;text-transform:none">
@@ -20,12 +20,9 @@
 <button class="bt s" data-i="leave" onclick="askLeave()"></button></div>
 <div id="plist" class="scr" style="justify-content:flex-start"><h2 style="margin:0" data-i="pl_title"></h2><div id="pls"></div><div id="plr"></div>
 <div class="row"><button class="bt s" style="width:150px" data-i="refresh" onclick="openList()"></button><button class="bt s" style="width:150px" data-i="back" onclick="backMenu()"></button></div></div>
-<div id="game" class="scr"><button id="xb" onclick="askLeave()">✕</button><button id="sb" onclick="openScores()">🏆</button><div id="opp"></div><div id="mid"></div><div id="st"></div>
+<div id="game" class="scr"><button id="xb" data-i="exit_btn" onclick="askLeave()"></button><div id="opp"></div><div id="mid"></div><div id="st"></div>
 <button id="pb" class="pb" style="display:none" data-i="pass" onclick="send({t:'s'})"></button><button id="ub" class="ub off" onclick="uno()">UNO!</button>
 <div class="hand" id="hand"></div></div>
-<div id="sboard" class="ov" onclick="if(event.target==this)this.classList.remove('on')"><div class="rb"><div class="rh">🏆</div><table class="stbl"><thead><tr><th>#</th><th><span data-i="player"></span></th><th>🏅</th></tr></thead><tbody id="sbody"></tbody></table><button class="bt" style="width:100%;margin-top:14px" data-i="r_ok" onclick="$('#sboard').classList.remove('on')"></button></div></div>
-<div id="kcf" class="ov"><div id="kct" style="font:700 21px system-ui;max-width:320px"></div><div id="kcs" style="opacity:.85;font-size:15px"></div>
-<button class="bt" onclick="kickConfirm()">✕</button><button class="bt s" data-i="stay" onclick="kickIdx=-1;$('#kcf').classList.remove('on')"></button></div>
 <div id="pick" class="ov"><b data-i="pick"></b><div class="pk"><i style="background:var(--r)" onclick="pc('r')"></i><i style="background:var(--y)" onclick="pc('y')"></i><i style="background:var(--g)" onclick="pc('g')"></i><i style="background:var(--b)" onclick="pc('b')"></i></div></div>
 <div id="win" class="ov"><div id="cfx"></div><div id="wt"></div><div id="sc"></div>
 <button id="again" class="bt" data-i="new_round" onclick="rematch()"></button><button id="tolb" class="bt s" data-i="to_lobby" onclick="back()"></button>
@@ -48,4 +45,4 @@
 <div class="rs"><h4 data-i="r_end_t"></h4><p data-h="r_end"></p></div>
 <button class="bt" style="width:100%" data-i="r_ok" onclick="$('#rules').classList.remove('on')"></button></div></div>
 <div id="tt"></div>
-<script src="i18n.js?v=10"></script><script src="app.js?v=10"></script></body></html>
+<script src="i18n.js?v=9"></script><script src="app.js?v=9"></script></body></html>
