@@ -4,8 +4,8 @@ let LANG='en';
 (()=>{let l;try{l=localStorage.getItem('unoLang')}catch(e){}
  if(!l){const c=(tg?.initDataUnsafe?.user?.language_code||navigator.language||'en').slice(0,2).toLowerCase();l=I18N[c]?c:'en'}LANG=I18N[l]?l:'en'})();
 /* новые строки (пока только ru/en; при локализации перенести в i18n.js) */
-const X={ru:{score_btn:'🏆 Счёт',score_title:'🏆 Текущий счёт',close:'Закрыть',kick_q:'Выгнать игрока «{0}» из комнаты?',kick_yes:'Выгнать',kick_no:'Отмена',kicked:'Хост исключил тебя из комнаты'},
- en:{score_btn:'🏆 Score',score_title:'🏆 Current score',close:'Close',kick_q:'Remove “{0}” from the room?',kick_yes:'Remove',kick_no:'Cancel',kicked:'The host removed you from the room'}};
+const X={ru:{score_title:'🏆 Текущий счёт',close:'Закрыть',kick_q:'Выгнать игрока «{0}» из комнаты?',kick_yes:'Выгнать',kick_no:'Отмена',kicked:'Хост исключил тебя из комнаты'},
+ en:{score_title:'🏆 Current score',close:'Close',kick_q:'Remove “{0}” from the room?',kick_yes:'Remove',kick_no:'Cancel',kicked:'The host removed you from the room'}};
 const t=(k,...a)=>(I18N[LANG][k]??X[LANG]?.[k]??X.en[k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 function applyLang(){document.documentElement.lang=LANG;
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
@@ -128,7 +128,6 @@ function openScore(){fillScore();$('#score').classList.add('on')}
 function askLeave(){if(!V){if($('#plist').classList.contains('on'))backMenu();return}
  const g=V.t=='g',h=isHost&&code;$('#cfl').style.display=g&&h?'':'none';
  $('#cft').textContent=t(g?'leave_game':'leave_room');
- $('#cfs').textContent=g?t(h?'host_note':'guest_note'):(h?t('room_close'):'');
  $('#cf').classList.add('on')}
 function toLobby(){$('#cf').classList.remove('on');back()}
 function doLeave(){clearSess();clearTimeout(bt);clearTimeout(jt);clearTimeout(rt2);clearInterval(hbT);clearInterval(lsT);const pv=peer;mqClose(isHost&&code);
@@ -155,7 +154,7 @@ function render(){const v=V;if(!v)return;
  if(v.t=='l'){show('lobby');$('#win').classList.remove('on');prevH=null;prevMv=-1;prevK=[];prevRd=-1;shown=0;
   saveSess(v);$('#score').classList.remove('on');$('#code').textContent=v.pub?v.ttl:v.code;$('#code').className=v.pub?'ttl':'';$('#code').style.display=v.pub&&(v.host||!v.ttl)?'none':'';
   $('#seg').style.display=v.host?'flex':'none';$('#sg0').classList.toggle('on',!v.pub);$('#sg1').classList.toggle('on',!!v.pub);$('#rt').style.display=v.host&&v.pub?'':'none';
-  $('#pt').textContent=v.host?(v.pub?(!v.ttl?t('need_title'):v.ms=='ok'?t('listed'):v.ms=='fail'?t('list_fail'):t('list_conn')):t('only_code')):t(v.pub?'g_public':'g_closed');
+  $('#pt').textContent=v.host?(v.pub?(!v.ttl?'':v.ms=='ok'?t('listed'):v.ms=='fail'?t('list_fail'):t('list_conn')):t('only_code')):t(v.pub?'g_public':'g_closed');
   $('#pl').innerHTML=v.ps.map((p,i)=>`<div class="rw"><i style="background:${Object.values(COL)[i%4]};color:${i%4==1?'#222':'#fff'}">${esc([...p.n][0])}</i><span class="nm">${esc(p.n)}${v.sc[i]?` <small>🏅${v.sc[i]}</small>`:''}</span>${p.b?lvs(i,p.lv,v.host):p.r?`<u>${t('ready_tag')}</u>`:`<small>${t('waiting')}</small>`}${v.host&&i>0?`<em onclick="${p.b?'rmBot':'askKick'}(${i})">✕</em>`:''}</div>`).join('');
   $('#ab').style.display=v.host?'':'none';$('#ab').disabled=v.ps.length>=8;
   const me=v.ps[v.me];$('#rb').textContent=t(me.r?'wait_others':'start');$('#rb').classList.toggle('s',!!me.r);$('#rb').disabled=(v.host&&v.pub&&!v.ttl)||(v.ps.length<2&&!me.r);
@@ -171,7 +170,7 @@ function render(){const v=V;if(!v)return;
  $('#st').innerHTML=(my?`<b class="tn">${t(v.ph=='dr'?'play_drawn':'your_turn')}</b>`:esc(t('turn_of',v.ps[v.cur].n)))+'<br><small>'+(need||esc(lg(v.log)))+'</small>';
  const ub=$('#ub'),cl='ub '+(v.u&&n<=2?'on':(n==2||v.vul==v.me)?'rdy':'off');if(ub.className!=cl)ub.className=cl;
  $('#pb').style.display=my&&v.ph=='dr'?'':'none';
- const cw=HW,W=($('#hand').clientWidth||innerWidth)-24,ov=n<2?0:Math.max(6-cw,Math.min(Math.round(cw*.05),(W-cw)/(n-1)-cw)),cn={};
+ const cw=HW,W=($('#hand').clientWidth||innerWidth)-24,ov=n<2?0:Math.max(6-cw,Math.min(-Math.max(8,Math.round(cw*.087)),(W-cw)/(n-1)-cw)),cn={};
  (prevH||[]).forEach(c=>cn[c]=(cn[c]||0)+1);let ni=0;
  $('#hand').innerHTML=v.h.map((c,k)=>{const nw=prevH&&cn[c]>0?(cn[c]--,0):1,cls=!my?'idle':ok(c,v.top,v.col)&&(v.ph!='dr'||k==n-1)?'up':'dim';
   return `<div class="cw${nw?' deal':''}" style="margin-left:${k?ov:0}px;--d:${nw?ni++*70:0}ms" onclick="tap(${k})">${face(c,cls)}</div>`}).join('');prevH=v.h.slice();
@@ -184,9 +183,15 @@ function render(){const v=V;if(!v)return;
  if(my&&!wasMy)tg?.HapticFeedback?.notificationOccurred('success');wasMy=my}
 /* ---------- адаптивные размеры карт ---------- */
 function fit(){const w=innerWidth,h=innerHeight,s=document.documentElement.style;
- HW=Math.round(Math.max(56,Math.min(w*.24,h*.16,170)));
- const tw=Math.round(Math.max(64,Math.min(HW*1.27,w/3-19,h*.2)));
- s.setProperty('--hw',HW+'px');s.setProperty('--hhh',Math.round(HW*1.5)+'px');s.setProperty('--tw',tw+'px');s.setProperty('--th',Math.round(tw*1.5)+'px')}
+ /* рука: как раньше (92/80), растёт только на больших экранах */
+ HW=Math.round(Math.max(h<=660?80:92,Math.min(w*.1,h*.115,150)));const hh=Math.round(HW*1.5);
+ /* иконки игроков и кнопка UNO: как раньше на телефонах, крупнее на мониторах */
+ const av=Math.round(Math.max(44,Math.min(h*.06,w*.045,76))),ub=Math.round(Math.max(92,Math.min(w*.06,h*.12,140)));
+ /* карта на столе и колода: по свободному месту, чтобы не лезли на соседей */
+ const blk=hh+Math.max(28,HW*.3)+14+8+42+av+22+62+70+24;
+ const tw=Math.round(Math.max(72,Math.min(HW*1.8,(h-blk)/1.5,(w/2-24)/1.55,w-40-2*ub)));
+ s.setProperty('--hw',HW+'px');s.setProperty('--hhh',hh+'px');s.setProperty('--tw',tw+'px');s.setProperty('--th',Math.round(tw*1.5)+'px');
+ s.setProperty('--av',av+'px');s.setProperty('--ub',ub+'px')}
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{fit();V&&V.t=='g'&&render()},80)});
 fit();
 tg?.BackButton?.onClick(askLeave);
