@@ -144,7 +144,11 @@ function doLeave(){clearSess();clearTimeout(bt);clearTimeout(jt);clearTimeout(rt
 const send=m=>isHost?act(0,m):hc&&hc.open&&hc.send(m);
 function cp(){if(code){navigator.clipboard?.writeText(code);toast(t('copied_code'))}}
 function share(){const l=`https://t.me/${BOT}?startapp=${code}`,tx=t('share_txt',code);
- tg?tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(tx)):(navigator.clipboard?.writeText(l),toast(t('copied_link')))}
+ if(!tg){navigator.clipboard?.writeText(l);toast(t('copied_link'));return}
+ const u='https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(tx);
+ /* Telegram Web: окно «поделиться» в новой вкладке, игра остаётся открытой; в приложениях — штатное окно выбора чата */
+ if(/^web/.test(tg.platform||'')){const w=window.open(u,'_blank');if(w)return}
+ tg.openTelegramLink(u)}
 function tap(k){if(!V||V.t!='g'||V.ph=='over')return;if(V.me!=V.cur)return toast(t('now_plays',V.ps[V.cur].n));
  const c=V.h[k];if(!ok(c,V.top,V.col)||(V.ph=='dr'&&k!=V.h.length-1)){tg?.HapticFeedback?.notificationOccurred('error');return toast(t(V.ph=='dr'?'only_drawn':'bad_card'))}
  if(c[0]=='w'){pk=k;$('#pick').classList.add('on')}else send({t:'p',i:k})}
