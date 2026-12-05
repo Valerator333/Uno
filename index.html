@@ -3,7 +3,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.3.4/dist/mqtt.min.js"></script>
-<link rel="stylesheet" href="style.css?v=11"></head><body>
+<link rel="stylesheet" href="style.css?v=12"></head><body>
 <div id="menu" class="scr on"><button id="lg" class="lgb" onclick="openLang()"></button>
 <div class="logo"><span style="background:var(--r)">U</span><span style="background:var(--y);color:#222">N</span><span style="background:var(--b)">O</span></div>
 <input id="nm" maxlength="14" data-ph="name_ph" style="width:270px;text-transform:none">
@@ -11,7 +11,7 @@
 <div class="row mr"><input id="ci" maxlength="4" data-ph="code_ph"><button class="bt" data-i="join" onclick="join($('#ci').value)"></button></div>
 <button class="bt s" data-i="pubrooms" onclick="openList()"></button>
 <button class="bt s" data-i="rules" onclick="$('#rules').classList.add('on')"></button></div>
-<div id="lobby" class="scr" style="justify-content:flex-start;overflow-y:auto"><h2 id="lh" style="margin:0" data-i="room"></h2><div id="code" onclick="cp()"></div>
+<div id="lobby" class="scr" style="justify-content:flex-start;overflow-y:auto"><h2 id="lh" style="margin:0" data-i="room"></h2><div id="cr"><div id="code" onclick="cp()"></div><button id="nc" aria-label="New code" onclick="newCode()">↻</button></div>
 <input id="rt" maxlength="20" data-ph="room_ph" oninput="ROOM.title=this.value;push()">
 <button class="bt s" data-i="invite" onclick="share()"></button>
 <div id="seg" class="seg"><button id="sg0" data-i="closed" onclick="setPub(0)"></button><button id="sg1" data-i="public" onclick="setPub(1)"></button></div>
@@ -21,7 +21,10 @@
 <button class="bt s" data-i="leave" onclick="askLeave()"></button></div>
 <div id="plist" class="scr" style="justify-content:flex-start"><h2 style="margin:0" data-i="pl_title"></h2><div id="pls"></div><div id="plr"></div>
 <div class="row"><button class="bt s" style="width:150px" data-i="refresh" onclick="openList()"></button><button class="bt s" style="width:150px" data-i="back" onclick="backMenu()"></button></div></div>
-<div id="game" class="scr"><button id="xb" aria-label="Exit" onclick="askLeave()">✕</button><button id="sb" aria-label="Score" onclick="openScore()">🏆</button><div id="opp"></div><div id="mid"></div><div id="st"></div>
+<div id="game" class="scr"><div id="dir"><div class="dm"><svg viewBox="-200 -200 400 400" aria-hidden="true"><defs><linearGradient id="dg" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="26" y2="148"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs>
+<circle r="190" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 10" stroke-linecap="round"/><circle r="112" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1"/>
+<g id="ar"><path d="M150 0A150 150 0 0 1 26.05 147.72" fill="none" stroke="url(#dg)" stroke-width="14" stroke-linecap="round"/><polygon points="29.5,167.4 0.45,152.2 22.6,128" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></g>
+<use href="#ar" transform="rotate(120)"/><use href="#ar" transform="rotate(240)"/></svg></div></div><button id="xb" aria-label="Exit" onclick="askLeave()">✕</button><button id="sb" aria-label="Score" onclick="openScore()">🏆</button><div id="opp"></div><div id="mid"></div><div id="st"></div>
 <button id="pb" class="pb" style="display:none" data-i="pass" onclick="send({t:'s'})"></button><button id="ub" class="ub off" onclick="uno()">UNO!</button>
 <div class="hand" id="hand"></div></div>
 <div id="pick" class="ov"><b data-i="pick"></b><div class="pk"><i style="background:var(--r)" onclick="pc('r')"></i><i style="background:var(--y)" onclick="pc('y')"></i><i style="background:var(--g)" onclick="pc('g')"></i><i style="background:var(--b)" onclick="pc('b')"></i></div></div>
@@ -50,4 +53,4 @@
 <div class="rs"><h4 data-i="r_end_t"></h4><p data-h="r_end"></p></div>
 <button class="bt" style="width:100%" data-i="r_ok" onclick="$('#rules').classList.remove('on')"></button></div></div>
 <div id="tt"></div>
-<script src="i18n.js?v=9"></script><script src="app.js?v=11"></script></body></html>
+<script src="i18n.js?v=9"></script><script src="app.js?v=12"></script></body></html>
