@@ -3,7 +3,10 @@ const $=s=>document.querySelector(s),tg=window.Telegram?.WebApp;tg?.ready();tg?.
 let LANG='en';
 (()=>{let l;try{l=localStorage.getItem('unoLang')}catch(e){}
  if(!l){const c=(tg?.initDataUnsafe?.user?.language_code||navigator.language||'en').slice(0,2).toLowerCase();l=I18N[c]?c:'en'}LANG=I18N[l]?l:'en'})();
-const t=(k,...a)=>(I18N[LANG][k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+/* новые строки (пока только ru/en; при локализации перенести в i18n.js) */
+const X={ru:{score_btn:'🏆 Счёт',score_title:'🏆 Текущий счёт',close:'Закрыть',kick_q:'Выгнать игрока «{0}» из комнаты?',kick_yes:'Выгнать',kick_no:'Отмена',kicked:'Хост исключил тебя из комнаты'},
+ en:{score_btn:'🏆 Score',score_title:'🏆 Current score',close:'Close',kick_q:'Remove “{0}” from the room?',kick_yes:'Remove',kick_no:'Cancel',kicked:'The host removed you from the room'}};
+const t=(k,...a)=>(I18N[LANG][k]??X[LANG]?.[k]??X.en[k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 function applyLang(){document.documentElement.lang=LANG;
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=t(e.dataset.h));
@@ -17,10 +20,12 @@ const BOT='cardUNO_bot/enjoy'; // t.me/<бот>/<короткое имя при�
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COL={r:'#e53935',y:'#fdd835',g:'#43a047',b:'#1e88e5'},LBL={S:'⊘',R:'⇄',D:'+2',W:'★',F:'+4'},BN=['Max','Eva','Leo','Zoe','Tim','Mia','Ian'],LE=['😊','😐','😈'];
 const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],TOP='unotg7k2/rooms/'; // публичные брокеры MQTT только для списка комнат
-let mq,mqSt='',lastPub='',rl={},pls='',lsT,hbT,ROOM={pub:false,title:''};
+let mq,mqSt='',lastPub='',rl={},pls='',lsT,hbT,rt2,kp=null,HW=92,ROOM={pub:false,title:''};
 let P=[],G=null,V=null,peer,hc,code='',isHost=false,bt,jt,wasMy=0,pk=0,prevH=null,prevMv=-1,prevK=[],prevRd=-1,shown=0,RD=0;
 try{$('#nm').value=localStorage.getItem('unoName')||NAME}catch(e){$('#nm').value=NAME}
 const myName=()=>{const n=($('#nm').value||'').trim().slice(0,14)||NAME;try{localStorage.setItem('unoName',n)}catch(e){}return n};
+const SS='unoSess',clearSess=()=>{try{localStorage.removeItem(SS)}catch(e){}};
+function saveSess(v){try{localStorage.setItem(SS,JSON.stringify(isHost?{h:1,c:code,pub:ROOM.pub,ti:ROOM.title,b:P.filter(p=>p.bot).map(p=>[p.name,p.lv]),ts:Date.now()}:{h:0,c:v.code,ts:Date.now()}))}catch(e){}}
 const sh=a=>{for(let i=a.length;--i;){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const show=id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id));
  id=='menu'?tg?.BackButton?.hide():tg?.BackButton?.show();id=='game'?tg?.enableClosingConfirmation?.():tg?.disableClosingConfirmation?.()};
@@ -42,7 +47,7 @@ function back(){if(!isHost)return;G=null;P.forEach(p=>p.r=0);push()}
 function rematch(){if(isHost&&G&&G.ph=='over')begin()}
 function dw(p,n){G.uno[P.indexOf(p)]=false;for(let i=0;i<n;i++){if(!G.d.length){const c=G.disc.pop();G.d=sh(G.disc);G.disc=[c]}if(G.d.length)p.h.push(G.d.pop())}}
 function act(i,m){
- if(!G){if(m.t=='r'){if(i==0&&ROOM.pub&&!ROOM.title.trim()&&!P[0].r)return;P[i].r=!P[i].r;push();chk()}return}
+ if(!G){if(m.t=='r'){if(i==0&&ROOM.pub&&!ROOM.title.trim()&&!P[0].r)return;if(P.length<2&&!P[i].r)return;P[i].r=!P[i].r;push();chk()}return}
  if(G.ph=='over')return;const p=P[i];
  if(m.t=='u'){if(p.h.length<=2){G.uno[i]=true;if(G.vuln==i){G.vuln=-1;G.log=[['l_unosave',p.name]]}}return push()}
  if(m.t=='c'){const v=P[m.i];if(v&&m.i!=i&&G.vuln==m.i){G.vuln=-1;dw(v,2);G.log=[['l_catch',p.name,v.name]]}return push()}
@@ -74,12 +79,14 @@ function bot(){if(!G||G.ph=='over'||!P[G.cur].bot)return;const i=G.cur,p=P[i],lv
 function botCatch(){const v=G.vuln;P.forEach((q,j)=>{if(q.bot&&j!=v&&Math.random()<[.15,.5,.9][q.lv??1])setTimeout(()=>{if(G&&G.vuln==v&&G.ph!='over')act(j,{t:'c',i:v})},500+Math.random()*900)})}
 const view=i=>G?{t:'g',me:i,rd:RD,ps:P.map((p,j)=>({n:p.name,k:p.h.length,s:p.h.length==1&&G.vuln!=j})),top:tp(),hist:G.disc.slice(-8,-1),col:G.col,cur:G.cur,dir:G.dir,h:P[i].h,ph:G.ph,log:G.log,win:G.win,gain:G.gain,vul:G.vuln,mv:G.mv,lp:G.lp,dn:G.d.length,sc:P.map(p=>p.sc||0),u:!!G.uno[i],host:i==0}
  :{t:'l',me:i,ps:P.map(p=>({n:p.name,b:!!p.bot,lv:p.lv??1,r:!!(p.bot||p.r)})),sc:P.map(p=>p.sc||0),code,pub:ROOM.pub,ttl:ROOM.title.trim().slice(0,20),ms:mqSt,host:i==0};
-function push(){if(!P.length)return;P.forEach((p,i)=>p.c&&p.c.open&&p.c.send(view(i)));V=view(0);render();
+function push(){if(!P.length)return;if(!G&&P.length<2)P.forEach(p=>p.r=0);P.forEach((p,i)=>p.c&&p.c.open&&p.c.send(view(i)));V=view(0);render();
  pubSync();clearTimeout(bt);if(G&&G.ph!='over'&&P[G.cur].bot)bt=setTimeout(bot,[1700,1100,750][P[G.cur].lv??1]+Math.random()*500)}
 /* ---------- сеть: P2P (WebRTC), хост = арбитр ---------- */
-function host(){isHost=true;G=null;peer&&peer.destroy();clearInterval(hbT);mqClose(0);mqSt='';lastPub='';ROOM={pub:false,title:''};$('#rt').value='';
- code=(Math.random().toString(36)+'000').slice(2,6).toUpperCase();P=[{name:myName()}];
- const pp=peer=new Peer('unotg-'+code);peer.on('error',e=>e.type=='unavailable-id'?host():toast(t('net_err',e.type)));
+function host(rs){isHost=true;G=null;peer&&peer.destroy();clearInterval(hbT);clearTimeout(rt2);mqClose(0);mqSt='';lastPub='';ROOM=rs?{pub:!!rs.pub,title:String(rs.ti||'')}:{pub:false,title:''};$('#rt').value=ROOM.title;
+ code=rs?rs.c:(Math.random().toString(36)+'000').slice(2,6).toUpperCase();P=[{name:myName()}];
+ if(rs&&rs.b)rs.b.forEach(([n,l])=>P.push({name:n,bot:1,lv:l}));
+ const pp=peer=new Peer('unotg-'+code);peer.on('error',e=>{if(peer!==pp)return;
+  if(e.type=='unavailable-id'){if(rs&&(rs.n=(rs.n||0)+1)<6)rt2=setTimeout(()=>host(rs),1500);else host()}else toast(t('net_err',e.type))});
  peer.on('open',()=>{if(peer!==pp)return;mqOpen(code,0,st=>{mqSt=st;if(st=='ok')lastPub='';push()});hbT=setInterval(()=>pubSync(1),20000)});
  peer.on('connection',c=>{c.on('data',m=>{const i=P.findIndex(p=>p.c===c);
   if(m.t=='j'){if(G||P.length>=8)return c.send({t:'x'});if(i<0){P.push({name:String(m.n).slice(0,14),c});push()}}else if(i>=0)act(i,m)});
@@ -107,19 +114,26 @@ function join(cd){cd=(cd||'').trim().toUpperCase();if(cd.length<4)return toast(t
  jt=setTimeout(()=>{if(!V){toast(t('conn_fail'));doLeave()}},12000);
  peer.on('error',e=>{toast(e.type=='peer-unavailable'?t('no_room'):t('net_err',e.type));doLeave()});
  peer.on('open',()=>{hc=peer.connect('unotg-'+cd,{reliable:true});hc.on('open',()=>hc.send({t:'j',n:myName()}));
-  hc.on('data',v=>{if(v.t=='x'){toast(t('room_busy'));doLeave()}else{clearTimeout(jt);V=v;render()}});
+  hc.on('data',v=>{if(v.t=='x'){toast(t('room_busy'));doLeave()}else if(v.t=='k'){toast(t('kicked'));doLeave()}else{clearTimeout(jt);V=v;render()}});
   hc.on('close',()=>{if(V){toast(t('host_closed'));doLeave()}})})}
 function addBot(){if(G||P.length>=8)return;P.push({name:(BN.find(n=>!P.some(p=>p.name==n+' 🤖'))||'Bot')+' 🤖',bot:1,lv:1});push()}
 function rmBot(i){if(G||!isHost||!P[i]||!P[i].bot)return;P.splice(i,1);push()}
+function askKick(i){if(G||!isHost||i<1||!P[i]||P[i].bot)return;kp=P[i];$('#kkt').textContent=t('kick_q',kp.name);$('#kk').classList.add('on')}
+function doKick(){$('#kk').classList.remove('on');const p=kp;kp=null;if(G||!isHost||!p)return;const i=P.indexOf(p);if(i<1)return;
+ P.splice(i,1);const c=p.c;if(c){try{c.send({t:'k'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400)}push();chk()}
+/* таблица счёта */
+function fillScore(){if(!V||V.t!='g')return;
+ $('#sbl').innerHTML=V.ps.map((p,i)=>({n:p.n,s:V.sc[i]||0,k:p.k,i})).sort((a,b)=>b.s-a.s||a.i-b.i).map((e,j)=>`<div class="rw${e.i==V.me?' me':''}"><i style="background:${Object.values(COL)[e.i%4]};color:${e.i%4==1?'#222':'#fff'}">${j+1}</i><span class="nm">${esc(e.n)}</span><small>🃏 ${e.k}</small><b class="pt">🏅 ${e.s}</b></div>`).join('')}
+function openScore(){fillScore();$('#score').classList.add('on')}
 function askLeave(){if(!V){if($('#plist').classList.contains('on'))backMenu();return}
  const g=V.t=='g',h=isHost&&code;$('#cfl').style.display=g&&h?'':'none';
  $('#cft').textContent=t(g?'leave_game':'leave_room');
  $('#cfs').textContent=g?t(h?'host_note':'guest_note'):(h?t('room_close'):'');
  $('#cf').classList.add('on')}
 function toLobby(){$('#cf').classList.remove('on');back()}
-function doLeave(){clearTimeout(bt);clearTimeout(jt);clearInterval(hbT);clearInterval(lsT);const pv=peer;mqClose(isHost&&code);
+function doLeave(){clearSess();clearTimeout(bt);clearTimeout(jt);clearTimeout(rt2);clearInterval(hbT);clearInterval(lsT);const pv=peer;mqClose(isHost&&code);
  peer=hc=null;G=null;V=null;P=[];wasMy=0;prevH=null;prevMv=-1;prevK=[];prevRd=-1;shown=0;isHost=false;code='';
- ['#win','#cf','#pick'].forEach(s=>$(s).classList.remove('on'));show('menu');try{pv&&pv.destroy()}catch(e){}}
+ ['#win','#cf','#pick','#kk','#score'].forEach(s=>$(s).classList.remove('on'));kp=null;show('menu');try{pv&&pv.destroy()}catch(e){}}
 const send=m=>isHost?act(0,m):hc&&hc.open&&hc.send(m);
 function cp(){if(code){navigator.clipboard?.writeText(code);toast(t('copied_code'))}}
 function share(){const l=`https://t.me/${BOT}?startapp=${code}`,tx=t('share_txt',code);
@@ -139,25 +153,25 @@ function confetti(){$('#cfx').innerHTML=Array.from({length:40},()=>`<s style="le
 const tilt=q=>{const m=(a,b)=>((q*a)%b+b)%b;return{r:m(53,41)-20,x:m(29,23)-11,y:m(17,19)-9}};
 function render(){const v=V;if(!v)return;
  if(v.t=='l'){show('lobby');$('#win').classList.remove('on');prevH=null;prevMv=-1;prevK=[];prevRd=-1;shown=0;
-  $('#code').textContent=v.code;$('#code').style.display=v.pub?'none':'';$('#lh').textContent=v.pub&&v.ttl?v.ttl:t('room');
+  saveSess(v);$('#score').classList.remove('on');$('#code').textContent=v.pub?v.ttl:v.code;$('#code').className=v.pub?'ttl':'';$('#code').style.display=v.pub&&(v.host||!v.ttl)?'none':'';
   $('#seg').style.display=v.host?'flex':'none';$('#sg0').classList.toggle('on',!v.pub);$('#sg1').classList.toggle('on',!!v.pub);$('#rt').style.display=v.host&&v.pub?'':'none';
   $('#pt').textContent=v.host?(v.pub?(!v.ttl?t('need_title'):v.ms=='ok'?t('listed'):v.ms=='fail'?t('list_fail'):t('list_conn')):t('only_code')):t(v.pub?'g_public':'g_closed');
-  $('#pl').innerHTML=v.ps.map((p,i)=>`<div class="rw"><i style="background:${Object.values(COL)[i%4]};color:${i%4==1?'#222':'#fff'}">${esc([...p.n][0])}</i><span class="nm">${esc(p.n)}${v.sc[i]?` <small>🏅${v.sc[i]}</small>`:''}</span>${p.b?lvs(i,p.lv,v.host)+(v.host?`<em onclick="rmBot(${i})">✕</em>`:''):p.r?`<u>${t('ready_tag')}</u>`:`<small>${t('waiting')}</small>`}</div>`).join('');
+  $('#pl').innerHTML=v.ps.map((p,i)=>`<div class="rw"><i style="background:${Object.values(COL)[i%4]};color:${i%4==1?'#222':'#fff'}">${esc([...p.n][0])}</i><span class="nm">${esc(p.n)}${v.sc[i]?` <small>🏅${v.sc[i]}</small>`:''}</span>${p.b?lvs(i,p.lv,v.host):p.r?`<u>${t('ready_tag')}</u>`:`<small>${t('waiting')}</small>`}${v.host&&i>0?`<em onclick="${p.b?'rmBot':'askKick'}(${i})">✕</em>`:''}</div>`).join('');
   $('#ab').style.display=v.host?'':'none';$('#ab').disabled=v.ps.length>=8;
-  const me=v.ps[v.me];$('#rb').textContent=t(me.r?'wait_others':'start');$('#rb').classList.toggle('s',!!me.r);$('#rb').disabled=v.host&&v.pub&&!v.ttl;
+  const me=v.ps[v.me];$('#rb').textContent=t(me.r?'wait_others':'start');$('#rb').classList.toggle('s',!!me.r);$('#rb').disabled=(v.host&&v.pub&&!v.ttl)||(v.ps.length<2&&!me.r);
   $('#rs').textContent=t('ready_cnt',v.ps.filter(p=>p.r).length,v.ps.length)+(v.ps.length<2?t('need_more'):'');return}
- show('game');
+ show('game');clearSess();
  if(v.rd!==prevRd){prevH=null;prevMv=-1;prevK=[];prevRd=v.rd}
  const my=v.me==v.cur&&v.ph!='over',n=v.h.length,mvc=v.mv!==prevMv;
  $('#opp').innerHTML=v.ps.map((p,i)=>i==v.me?'':`<div class="op${i==v.cur?' t':''}" onclick="opTap(${i})">${av(p.n,i)}<b${prevK[i]!=null&&prevK[i]!=p.k?' class="bump"':''}>${p.k}</b>${p.s?'<span class="us">UNO!</span>':''}</div>`).join('');prevK=v.ps.map(p=>p.k);
  const fx=((v.lp-(v.ps.length-1)/2)*40)+'px',fy=v.lp==v.me?'200px':'-190px',o=tilt(v.mv),wd=v.top[0]=='w';
  const old=v.hist.map((c,j)=>{const r=tilt(v.mv-(v.hist.length-j));return face(c,'old',`style="--tx:${r.x}px;--ty:${r.y}px;--rot:${r.r}deg;opacity:${(.18+.07*j).toFixed(2)}"`)}).join('');
- $('#mid').innerHTML=`<div id="dp"><div class="c back deck${my&&v.ph=='play'?' my':''}" onclick="dtap()"></div><small>${v.dn}</small></div><div class="tw"><div class="pile">${old}${face(v.top,(mvc?'drop ':'')+(wd?'wc':''),`id="tc" style="--hc:${COL[v.col]};--cc:${COL[v.col]};--tx:${o.x}px;--ty:${o.y}px;--rot:${o.r}deg;--fx:${fx};--fy:${fy};--fr:${v.mv%2?-30:30}deg"`,wd?'<i class="wash"></i>':'')}</div><div class="arr${v.dir<0?' ccw':''}">${v.dir>0?'↻':'↺'}</div>${mvc&&wd?`<div class="cn" style="--hc:${COL[v.col]};color:${v.col=='y'?'#222':'#fff'}">${t('c_'+v.col)}</div>`:''}</div>${mvc&&v.mv>0&&'SRD'.includes(v.top[1])?`<div class="fx" style="--hc:${COL[v.col]}">${lb(v.top)}</div>`:''}`;prevMv=v.mv;
+ $('#mid').innerHTML=`<div id="dp"><div class="c back deck${my&&v.ph=='play'?' my':''}" onclick="dtap()"></div><small>${v.dn}</small></div><div class="tw"><div class="pile">${old}${face(v.top,(mvc?'drop ':'')+(wd?'wc':''),`id="tc" style="--hc:${COL[v.col]};--cc:${COL[v.col]};--tx:${o.x}px;--ty:${o.y}px;--rot:${o.r}deg;--fx:${fx};--fy:${fy};--fr:${v.mv%2?-30:30}deg"`,wd?'<i class="wash"></i>':'')}</div><div class="arr${v.dir<0?' ccw':''}">${v.dir>0?'↻':'↺'}</div></div>${mvc&&v.mv>0&&'SRD'.includes(v.top[1])?`<div class="fx" style="--hc:${COL[v.col]}">${lb(v.top)}</div>`:''}`;prevMv=v.mv;
  const need=v.vul==v.me?t('caught_warn'):n==2&&!v.u?t('two_warn'):'';
  $('#st').innerHTML=(my?`<b class="tn">${t(v.ph=='dr'?'play_drawn':'your_turn')}</b>`:esc(t('turn_of',v.ps[v.cur].n)))+'<br><small>'+(need||esc(lg(v.log)))+'</small>';
  const ub=$('#ub'),cl='ub '+(v.u&&n<=2?'on':(n==2||v.vul==v.me)?'rdy':'off');if(ub.className!=cl)ub.className=cl;
  $('#pb').style.display=my&&v.ph=='dr'?'':'none';
- const cw=innerHeight<=660?80:92,W=Math.min(innerWidth,560)-24,ov=n<2?0:Math.max(6-cw,Math.min(-8,(W-cw)/(n-1)-cw)),cn={};
+ const cw=HW,W=($('#hand').clientWidth||innerWidth)-24,ov=n<2?0:Math.max(6-cw,Math.min(Math.round(cw*.05),(W-cw)/(n-1)-cw)),cn={};
  (prevH||[]).forEach(c=>cn[c]=(cn[c]||0)+1);let ni=0;
  $('#hand').innerHTML=v.h.map((c,k)=>{const nw=prevH&&cn[c]>0?(cn[c]--,0):1,cls=!my?'idle':ok(c,v.top,v.col)&&(v.ph!='dr'||k==n-1)?'up':'dim';
   return `<div class="cw${nw?' deal':''}" style="margin-left:${k?ov:0}px;--d:${nw?ni++*70:0}ms" onclick="tap(${k})">${face(c,cls)}</div>`}).join('');prevH=v.h.slice();
@@ -166,7 +180,20 @@ function render(){const v=V;if(!v)return;
   ['#again','#tolb'].forEach(s=>$(s).style.display=v.host?'':'none');$('#wh').style.display=v.host?'none':'';
   if(!shown){shown=1;setTimeout(()=>{if(V&&V.ph=='over'){$('#win').classList.add('on');confetti()}},1000)}}
  else{shown=0;$('#win').classList.remove('on')}
+ if($('#score').classList.contains('on'))fillScore();
  if(my&&!wasMy)tg?.HapticFeedback?.notificationOccurred('success');wasMy=my}
+/* ---------- адаптивные размеры карт ---------- */
+function fit(){const w=innerWidth,h=innerHeight,s=document.documentElement.style;
+ HW=Math.round(Math.max(56,Math.min(w*.24,h*.16,170)));
+ const tw=Math.round(Math.max(64,Math.min(HW*1.27,w/3-19,h*.2)));
+ s.setProperty('--hw',HW+'px');s.setProperty('--hhh',Math.round(HW*1.5)+'px');s.setProperty('--tw',tw+'px');s.setProperty('--th',Math.round(tw*1.5)+'px')}
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{fit();V&&V.t=='g'&&render()},80)});
+fit();
 tg?.BackButton?.onClick(askLeave);
 applyLang();
-const sp=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('room');if(sp)join(sp);
+/* ---------- вход по ссылке / восстановление лобби ---------- */
+const gp=k=>{try{return new URLSearchParams(location.search).get(k)||new URLSearchParams(location.hash.slice(1)).get(k)}catch(e){return null}};
+const sp=(tg?.initDataUnsafe?.start_param||gp('tgWebAppStartParam')||gp('startapp')||gp('room')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4);
+let rs=null;try{rs=JSON.parse(localStorage.getItem(SS))}catch(e){}
+if(sp.length==4)join(sp);
+else if(rs&&rs.c&&Date.now()-rs.ts<12e4)rs.h?host(rs):join(rs.c);
